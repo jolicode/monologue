@@ -356,6 +356,36 @@ class AcceptenceTest extends WebTestCase
         self::assertSame([$oldestDebtIdOfB], $this->conn->fetchFirstColumn('SELECT id FROM debt WHERE paid'));
     }
 
+    public function testDebtAgeCountsTheDaysElapsedSinceTheMessage(): void
+    {
+        $client = self::createClient();
+        // We want to be able to mock some response
+        $client->disableReboot();
+        /** @var MockHttpClient */
+        $mockHttpClient = self::getContainer()->get('http_client.transport');
+
+        // The "Fraud detected" notification is not the subject of this test
+        $mockHttpClient->setResponseFactory(static fn (): MockResponse => new MockResponse('{"ok": true}'));
+
+        $client->request('POST', '/message', content: $this->getFixtures('001_message_user_A'));
+        self::assertSame(200, $client->getResponse()->getStatusCode());
+
+        $client->request('POST', '/message', content: $this->getFixtures('003_message_user_B'));
+        self::assertSame(200, $client->getResponse()->getStatusCode());
+
+        // 10 days and 6 minutes after the debt of user B (2022-11-16 16:23:53
+        // UTC): less than the offset of the TIMEZONE after its time of day
+        self::mockTime('2022-11-26 16:30:00 UTC');
+
+        $client->request('POST', '/command/list', parameters: [
+            'user_id' => 'U0FLDV6UW',
+        ]);
+
+        self::assertSame(200, $client->getResponse()->getStatusCode());
+        $blocks = json_decode($client->getResponse()->getContent(), true)['blocks'];
+        self::assertSame('<@UMYK1MQ3E>, 1 debt: 10 days ago.', $blocks[2]['text']['text']);
+    }
+
     public function testWithAmnesty(): void
     {
         $client = self::createClient();
