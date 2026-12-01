@@ -5,6 +5,7 @@ namespace App\Slack;
 use App\Entity\Debt;
 use App\Repository\DebtRepository;
 use Symfony\Component\Clock\ClockInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 class DebtListBlockBuilder
 {
@@ -16,6 +17,8 @@ class DebtListBlockBuilder
     public function __construct(
         private readonly DebtRepository $debtRepository,
         private readonly ClockInterface $clock,
+        #[Autowire('%env(TIMEZONE)%')]
+        private readonly string $timezone,
     ) {
     }
 
@@ -102,7 +105,14 @@ class DebtListBlockBuilder
 
     private function formatAge(Debt $debt, \DateTimeImmutable $now): string
     {
-        $days = (int) $now->diff($debt->getEvent()->getCreatedAt())->format('%a');
+        // DebtCreator stores event.created_at as wall time in the TIMEZONE, but
+        // Doctrine reads it back in the PHP one
+        $createdAt = new \DateTimeImmutable(
+            $debt->getEvent()->getCreatedAt()->format('Y-m-d H:i:s.u'),
+            new \DateTimeZone($this->timezone),
+        );
+        $elapsedSeconds = $now->getTimestamp() - $createdAt->getTimestamp();
+        $days = intdiv($elapsedSeconds, 86400);
 
         return match ($days) {
             0 => 'today',
