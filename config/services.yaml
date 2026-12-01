@@ -9,12 +9,3 @@ services:
 
     App\:
         resource: '../src/'
-
-when@test:
-    services:
-        _defaults:
-            autowire: true
-            autoconfigure: true
-
-        http_client.transport:
-            class: Symfony\Component\HttpClient\MockHttpClient
