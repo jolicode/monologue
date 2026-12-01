@@ -35,7 +35,7 @@ class AcceptenceTest extends WebTestCase
         // We want to be able to mock some response
         $client->disableReboot();
         /** @var MockHttpClient */
-        $mockHttpClient = self::getContainer()->get('http_client.transport');
+        $mockHttpClient = self::getContainer()->get('http_client.mock_transport');
 
         // #1 message from user A
 
@@ -138,7 +138,7 @@ class AcceptenceTest extends WebTestCase
         // We want to be able to mock some response
         $client->disableReboot();
         /** @var MockHttpClient */
-        $mockHttpClient = self::getContainer()->get('http_client.transport');
+        $mockHttpClient = self::getContainer()->get('http_client.mock_transport');
 
         // The "Fraud detected" notifications are not the subject of this test
         $mockHttpClient->setResponseFactory(static fn (): MockResponse => new MockResponse('{"ok": true}'));
@@ -283,7 +283,7 @@ class AcceptenceTest extends WebTestCase
         // We want to be able to mock some response
         $client->disableReboot();
         /** @var MockHttpClient */
-        $mockHttpClient = self::getContainer()->get('http_client.transport');
+        $mockHttpClient = self::getContainer()->get('http_client.mock_transport');
 
         // The "Fraud detected" notifications are not the subject of this test
         $mockHttpClient->setResponseFactory(static fn (): MockResponse => new MockResponse('{"ok": true}'));
@@ -362,7 +362,7 @@ class AcceptenceTest extends WebTestCase
         // We want to be able to mock some response
         $client->disableReboot();
         /** @var MockHttpClient */
-        $mockHttpClient = self::getContainer()->get('http_client.transport');
+        $mockHttpClient = self::getContainer()->get('http_client.mock_transport');
 
         // The "Fraud detected" notification is not the subject of this test
         $mockHttpClient->setResponseFactory(static fn (): MockResponse => new MockResponse('{"ok": true}'));
@@ -392,7 +392,7 @@ class AcceptenceTest extends WebTestCase
         // We want to be able to mock some response
         $client->disableReboot();
         /** @var MockHttpClient */
-        $mockHttpClient = self::getContainer()->get('http_client.transport');
+        $mockHttpClient = self::getContainer()->get('http_client.mock_transport');
 
         // #1 message from user A
 
