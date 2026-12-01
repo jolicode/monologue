@@ -10,6 +10,7 @@
         "doctrine/doctrine-bundle": "^3.4.2",
         "doctrine/doctrine-migrations-bundle": "^4",
         "doctrine/orm": "^3.8.0",
+        "symfony/clock": "^8.2",
         "symfony/console": "^8.2",
         "symfony/dotenv": "^8.2",
         "symfony/flex": "^2.12.0",

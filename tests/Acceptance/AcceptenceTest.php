@@ -4,17 +4,23 @@ namespace App\Tests\Acceptance;
 
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 
 class AcceptenceTest extends WebTestCase
 {
+    use ClockSensitiveTrait;
+
     private const int DAY = 86400;
 
     private Connection $conn;
 
     protected function setUp(): void
     {
+        // Some days after the fixtures (2022-11-16 ~16:00 UTC), at another time of day
+        self::mockTime('2022-11-26 08:00:00 UTC');
+
         $this->conn = self::getContainer()->get('doctrine.dbal.default_connection');
         $this->conn->executeStatement('DELETE FROM event');
         $this->conn->executeStatement('DELETE FROM debt');
@@ -72,7 +78,7 @@ class AcceptenceTest extends WebTestCase
         $responseDecoded = json_decode($client->getResponse()->getContent(), true);
         self::assertCount(4, $responseDecoded['blocks']);
         self::assertSame('*Pending debts*', $responseDecoded['blocks'][0]['text']['text']);
-        self::assertSame(\sprintf('<@UMYK1MQ3E>, 1 debt: %s.', $this->daysAgo('1668615833')), $responseDecoded['blocks'][2]['text']['text']);
+        self::assertSame('<@UMYK1MQ3E>, 1 debt: 9 days ago.', $responseDecoded['blocks'][2]['text']['text']);
         self::assertSame('actions', $responseDecoded['blocks'][3]['type']);
         self::assertSame(['Mark as paid'], $this->getButtonLabels($responseDecoded['blocks'][3]));
 
@@ -170,18 +176,13 @@ class AcceptenceTest extends WebTestCase
         self::assertCount(5, $blocks);
         self::assertSame('*Pending debts*', $blocks[0]['text']['text']);
         self::assertSame('divider', $blocks[1]['type']);
-        self::assertSame(\sprintf(
-            '<@UMYK1MQ3E>, 3 debts: %s, %s, %s.',
-            $this->daysAgo('1668615833'),
-            $this->daysAgo('1668615833', 1 * self::DAY),
-            $this->daysAgo('1668615833', 2 * self::DAY),
-        ), $blocks[2]['text']['text']);
+        self::assertSame('<@UMYK1MQ3E>, 3 debts: 9 days ago, 8 days ago, 7 days ago.', $blocks[2]['text']['text']);
         self::assertSame('actions', $blocks[3]['type']);
         self::assertSame(['Mark first as paid', 'Mark all as paid'], $this->getButtonLabels($blocks[3]));
         self::assertSame('ack-' . $oldestDebtId, $blocks[3]['elements'][0]['value']);
         self::assertSame('ack-all-UMYK1MQ3E', $blocks[3]['elements'][1]['value']);
         // No button for its own debt
-        self::assertSame(\sprintf('<@U0FLDV6UW>, 1 debt: %s.', $this->daysAgo('1668614312', 3 * self::DAY + 3600)), $blocks[4]['text']['text']);
+        self::assertSame('<@U0FLDV6UW>, 1 debt: 6 days ago.', $blocks[4]['text']['text']);
 
         // /monologue from user B
 
@@ -216,11 +217,7 @@ class AcceptenceTest extends WebTestCase
                 $this->assertSame('https://hooks.slack.com/actions/T0FLD8LEM/4375527081910/uouQFvOW3NHFQjJmyAv53ZZF', $url);
                 $blocks = json_decode($options['body'], true)['blocks'];
                 $this->assertCount(5, $blocks);
-                $this->assertSame(\sprintf(
-                    '<@UMYK1MQ3E>, 2 debts: %s, %s.',
-                    $this->daysAgo('1668615833', 1 * self::DAY),
-                    $this->daysAgo('1668615833', 2 * self::DAY),
-                ), $blocks[2]['text']['text']);
+                $this->assertSame('<@UMYK1MQ3E>, 2 debts: 8 days ago, 7 days ago.', $blocks[2]['text']['text']);
                 $this->assertSame(['Mark first as paid', 'Mark all as paid'], $this->getButtonLabels($blocks[3]));
 
                 return new MockResponse('{"ok": true}');
@@ -323,14 +320,10 @@ class AcceptenceTest extends WebTestCase
         self::assertSame(200, $client->getResponse()->getStatusCode());
         $blocks = json_decode($client->getResponse()->getContent(), true)['blocks'];
         self::assertCount(5, $blocks);
-        self::assertSame(\sprintf(
-            '<@UMYK1MQ3E>, 2 debts: %s, %s.',
-            $this->daysAgo('1668615833', 1 * self::DAY),
-            $this->daysAgo('1668615833', 2 * self::DAY),
-        ), $blocks[2]['text']['text']);
+        self::assertSame('<@UMYK1MQ3E>, 2 debts: 8 days ago, 7 days ago.', $blocks[2]['text']['text']);
         self::assertSame('actions', $blocks[3]['type']);
         self::assertSame('ack-' . $oldestDebtIdOfB, $blocks[3]['elements'][0]['value']);
-        self::assertSame(\sprintf('<@U0FLDV6UW>, 1 debt: %s.', $this->daysAgo('1668614312', 3600)), $blocks[4]['text']['text']);
+        self::assertSame('<@U0FLDV6UW>, 1 debt: 9 days ago.', $blocks[4]['text']['text']);
 
         // user A marks the first debt of user B as paid: both users have 1 debt
         // left, user A comes first because its debt is older
@@ -341,8 +334,8 @@ class AcceptenceTest extends WebTestCase
                 $this->assertSame('https://hooks.slack.com/actions/T0FLD8LEM/4375527081910/uouQFvOW3NHFQjJmyAv53ZZF', $url);
                 $blocks = json_decode($options['body'], true)['blocks'];
                 $this->assertCount(5, $blocks);
-                $this->assertSame(\sprintf('<@U0FLDV6UW>, 1 debt: %s.', $this->daysAgo('1668614312', 3600)), $blocks[2]['text']['text']);
-                $this->assertSame(\sprintf('<@UMYK1MQ3E>, 1 debt: %s.', $this->daysAgo('1668615833', 2 * self::DAY)), $blocks[3]['text']['text']);
+                $this->assertSame('<@U0FLDV6UW>, 1 debt: 9 days ago.', $blocks[2]['text']['text']);
+                $this->assertSame('<@UMYK1MQ3E>, 1 debt: 7 days ago.', $blocks[3]['text']['text']);
                 $this->assertSame(['Mark as paid'], $this->getButtonLabels($blocks[4]));
 
                 return new MockResponse('{"ok": true}');
@@ -441,13 +434,6 @@ class AcceptenceTest extends WebTestCase
         $payload['event_time'] = $seconds + $shift;
 
         return json_encode($payload, JSON_THROW_ON_ERROR);
-    }
-
-    private function daysAgo(string $ts, int $shift = 0): string
-    {
-        $days = new \DateTimeImmutable()->diff(new \DateTimeImmutable('@' . ($ts + $shift)))->format('%a');
-
-        return \sprintf('%s days ago', $days);
     }
 
     private function getButtonLabels(array $actionsBlock): array

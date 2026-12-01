@@ -4,6 +4,7 @@ namespace App\Slack;
 
 use App\Entity\Debt;
 use App\Repository\DebtRepository;
+use Symfony\Component\Clock\ClockInterface;
 
 class DebtListBlockBuilder
 {
@@ -14,6 +15,7 @@ class DebtListBlockBuilder
 
     public function __construct(
         private readonly DebtRepository $debtRepository,
+        private readonly ClockInterface $clock,
     ) {
     }
 
@@ -36,7 +38,7 @@ class DebtListBlockBuilder
             $this->section('There are more debtors, but Slack can display only 50 blocks. It\'s time to ask for amnesty?'),
         ];
 
-        $now = new \DateTimeImmutable();
+        $now = $this->clock->now();
         $lastAuthor = array_key_last($debtsByAuthor);
 
         foreach ($debtsByAuthor as $author => $debts) {
