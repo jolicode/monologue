@@ -4,7 +4,7 @@
     "license": "MIT",
     "prefer-stable": true,
     "require": {
-        "php": ">=8.5",
+        "php": ">=8.6",
         "ext-ctype": "*",
         "ext-iconv": "*",
         "doctrine/doctrine-bundle": "^3.4.2",
@@ -46,7 +46,8 @@
         "symfony/polyfill-php82": "*",
         "symfony/polyfill-php83": "*",
         "symfony/polyfill-php84": "*",
-        "symfony/polyfill-php85": "*"
+        "symfony/polyfill-php85": "*",
+        "symfony/polyfill-php86": "*"
     },
     "conflict": {
         "symfony/symfony": "*"
