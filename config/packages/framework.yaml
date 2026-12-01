@@ -15,5 +15,7 @@ framework:
 when@test:
     framework:
         test: true
-        session:
-            storage_factory_id: session.storage.factory.mock_file
+        http_client:
+            # The tests replace the transport with a MockHttpClient (see
+            # config/services.yaml), which the recorder would decorate and hide
+            recorder: false

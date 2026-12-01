@@ -1,13 +1,14 @@
 <?php
 
-namespace App\EventSubscriber;
+namespace App\EventListener;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Symfony\Component\EventDispatcher\EventSubscriberInterface;
+use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
+use Symfony\Component\HttpKernel\EventListener\RouterListener;
 
-class SignatureSubscriber implements EventSubscriberInterface
+class SignatureListener
 {
     public function __construct(
         #[Autowire('%env(SLACK_SIGNING_SECRET)%')]
@@ -15,6 +16,8 @@ class SignatureSubscriber implements EventSubscriberInterface
     ) {
     }
 
+    // The router sets the "slack" request attribute
+    #[AsEventListener(after: RouterListener::class)]
     public function verifySignature(RequestEvent $event): void
     {
         if (!$this->signinSecret) {
@@ -42,12 +45,5 @@ class SignatureSubscriber implements EventSubscriberInterface
         if ($signatureTmp !== $signature) {
             $event->setResponse(new Response('You are not slack', 401));
         }
-    }
-
-    public static function getSubscribedEvents(): array
-    {
-        return [
-            RequestEvent::class => ['verifySignature', 32 - 1],
-        ];
     }
 }
