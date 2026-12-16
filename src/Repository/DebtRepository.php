@@ -43,8 +43,8 @@ class DebtRepository extends ServiceEntityRepository
         return $this
             ->createQueryBuilder('d')
             ->andWhere('d.paid = :paid')->setParameter('paid', false)
-            ->addOrderBy('d.createdAt', 'ASC')
-            ->addOrderBy('d.author', 'ASC')
+            ->addOrderBy('d.createdAt', \SortDirection::Ascending)
+            ->addOrderBy('d.author', \SortDirection::Ascending)
             ->getQuery()
             ->getResult()
         ;
@@ -83,7 +83,7 @@ class DebtRepository extends ServiceEntityRepository
             ->createQueryBuilder('d')
             ->andWhere('d.paid = :paid')->setParameter('paid', false)
             ->andWhere('d.author = :author')->setParameter('author', $author)
-            ->addOrderBy('d.createdAt', 'ASC')
+            ->addOrderBy('d.createdAt', \SortDirection::Ascending)
             ->getQuery()
             ->getResult()
         ;
