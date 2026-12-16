@@ -72,7 +72,7 @@ Tools run inside the builder.
 ```bash
 castor qa:all                                # everything: cs + phpstan + twig-cs + phpunit
 castor qa:cs [--dry-run]                     # PHP-CS-Fixer (.php-cs-fixer.php)
-castor qa:phpstan [-b]                       # PHPStan (phpstan.neon + phpstan-baseline.neon)
+castor qa:phpstan [-b] [--fix]               # PHPStan (phpstan.neon + phpstan-baseline.neon)
 castor qa:twig-cs                            # Twig-CS-Fixer
 castor qa:phpunit                            # PHPUnit (phpunit.dist.xml)
 ```
