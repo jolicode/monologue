@@ -27,7 +27,7 @@ class EventRepository extends ServiceEntityRepository
             ->createQueryBuilder('e')
             ->andWhere('e.createdAt >= :day')->setParameter('day', $event->getCreatedAt()->format('Y-m-d'))
             ->andWhere('e.createdAt < :eventDate')->setParameter('eventDate', $event->getCreatedAt()->format('Y-m-d H:i:s.v'))
-            ->addOrderBy('e.createdAt', 'ASC')
+            ->addOrderBy('e.createdAt', \SortDirection::Ascending)
             ->setMaxResults(1)
             ->getQuery()
             ->getOneOrNullResult()
@@ -43,7 +43,7 @@ class EventRepository extends ServiceEntityRepository
             ->createQueryBuilder('e')
             ->andWhere('e.createdAt >= :start')->setParameter('start', $start)
             ->andWhere('e.createdAt < :end')->setParameter('end', $end)
-            ->addOrderBy('e.createdAt', 'ASC')
+            ->addOrderBy('e.createdAt', \SortDirection::Ascending)
             ->getQuery()
             ->getResult()
         ;

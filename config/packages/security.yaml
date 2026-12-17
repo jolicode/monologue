@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=../schema.json
 security:
     password_hashers:
         Symfony\Component\Security\Core\User\InMemoryUser:
@@ -10,12 +11,13 @@ security:
                     monologue: { password: '%env(DASHBOARD_PASSWORD)%' }
     firewalls:
         dev:
-            pattern: ^/(_(profiler|wdt)|css|images|js)/
+            pattern: ^/(_profiler(/|$)|(_wdt|css|images|js)/)
             security: false
 
         home:
             pattern: ^/$
             http_basic: true
+            user_checker_on_refresh: true
 
     access_control:
         - { path: ^/, roles: IS_AUTHENTICATED_FULLY }
